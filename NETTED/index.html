@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="NETTED | Curated Trends, Tools, and Insights.">
+    <title>NETTED | The Daily Catch</title>
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- ICONS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- DATA ENGINE -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+
+    <style>
+        /* 
+        ================================================================
+        1. DESIGN SYSTEM
+        ================================================================
+        */
+        :root {
+            /* Palette */
+            --bg-body: #F2F4F8;
+            --bg-card: #FFFFFF;
+            --primary: #2563EB;        /* Classic Tech Blue */
+            --accent-lime: #CCFF00;    /* High-Vis Lime */
+            --accent-red: #DC2626;     /* Deal Red */
+            --dark: #0F172A;           /* Deep Navy/Black */
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+
+            /* Simple Category Colors */
+            --tag-tech: #2563EB;       /* Blue */
+            --tag-money: #10B981;      /* Green */
+            --tag-design: #F59E0B;     /* Orange */
+            --tag-deals: #DC2626;      /* Red */
+            --tag-data: #0F172A;       /* Black */
+
+            /* Spacing */
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --container: 1240px;
+            --header-h: 70px;
+        }
+
+        /* RESET */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.5;
+            padding-bottom: 120px;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        img { display: block; max-width: 100%; }
+        button { border: none; background: none; cursor: pointer; font-family: inherit; }
+
+        .font-head { font-family: 'Space Grotesk', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+
+        /* 
+        ================================================================
+        2. NAVIGATION
+        ================================================================
+        */
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%; height: var(--header-h);
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000; display: flex; align-items: center; justify-content: center;
+        }
+
+        .nav-container {
+            width: 100%; max-width: var(--container); padding: 0 5%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .logo {
+            font-size: 1.6rem; font-weight: 700; color: var(--dark); 
+            letter-spacing: -1px; display: flex; align-items: center; gap: 8px;
+        }
+        .logo span { color: var(--primary); }
+
+        .search-box { position: relative; display: none; }
+        @media(min-width: 768px) { .search-box { display: block; } }
+
+        .search-input {
+            background: var(--bg-body); border: 1px solid var(--border);
+            padding: 10px 15px 10px 40px; border-radius: 50px;
+            font-size: 0.9rem; width: 220px; outline: none; transition: 0.3s;
+        }
+        .search-input:focus { border-color: var(--primary); width: 280px; background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+
+        /* 
+        ================================================================
+        3. HERO SECTION (RANK #1 FEATURE)
+        ================================================================
+        */
+        .hero-section {
+            margin-top: calc(var(--header-h) + 20px);
+            padding: 0 5%; margin-bottom: 2rem;
+        }
+        
+        .hero-wrapper { max-width: var(--container); margin: 0 auto; }
+
+        .hero-card {
+            background: var(--dark); color: white; border-radius: var(--radius-lg);
+            overflow: hidden; display: flex; min-height: 420px;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4);
+            opacity: 0; animation: fadeUp 0.8s forwards; position: relative;
+        }
+
+        .hero-content {
+            flex: 1; padding: 3.5rem; display: flex; flex-direction: column; justify-content: center; z-index: 2;
+        }
+
+        .hero-badge {
+            background: var(--accent-lime); color: var(--dark); font-weight: 700;
+            display: inline-block; padding: 6px 14px; border-radius: 6px;
+            text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;
+            margin-bottom: 1.5rem; align-self: flex-start;
+        }
+
+        .hero-title { font-size: 3.5rem; line-height: 1.05; margin-bottom: 1rem; font-weight: 700; letter-spacing: -1px; }
+        .hero-desc { font-size: 1.15rem; color: #cbd5e1; margin-bottom: 2.5rem; max-width: 550px; line-height: 1.6; }
+
+        .hero-image-side {
+            flex: 1.2; background-size: cover; background-position: center; 
+            position: relative; min-height: 300px;
+        }
+        .hero-image-side::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to right, var(--dark) 5%, transparent 100%);
+        }
+
+        @media(max-width: 900px) {
+            .hero-card { flex-direction: column-reverse; }
+            .hero-image-side { flex: 1; min-height: 250px; }
+            .hero-image-side::after { background: linear-gradient(to top, var(--dark) 10%, transparent 100%); }
+            .hero-content { padding: 2rem; }
+            .hero-title { font-size: 2.2rem; }
+        }
+
+        /* 
+        ================================================================
+        4. CATEGORY FILTERS (SIMPLE NAMES)
+        ================================================================
+        */
+        .filter-sticky {
+            position: sticky; top: var(--header-h); z-index: 900;
+            background: rgba(242, 244, 248, 0.95); backdrop-filter: blur(8px);
+            padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .filter-scroll {
+            max-width: var(--container); margin: 0 auto; padding: 0 5%;
+            display: flex; gap: 10px; overflow-x: auto;
+            -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .filter-scroll::-webkit-scrollbar { display: none; }
+
+        .filter-pill {
+            white-space: nowrap; padding: 8px 18px; border-radius: 40px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .filter-pill:hover { border-color: var(--text-main); color: var(--text-main); }
+        .filter-pill.active {
+            background: var(--dark); color: white; border-color: var(--dark);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .filter-pill.active::before {
+            content: '•'; color: var(--accent-lime); margin-right: 6px; font-size: 1.2rem; line-height: 0; position: relative; top: 2px;
+        }
+
+        /* 
+        ================================================================
+        5. MAIN BENTO GRID
+        ================================================================
+        */
+        .grid-section { padding: 2rem 5%; max-width: var(--container); margin: 0 auto; }
+        
+        .grid {
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); 
+            gap: 2rem;
+        }
+
+        /* 
+        ================================================================
+        6. SMART CARDS
+        ================================================================
+        */
+        .card {
+            background: var(--bg-card); border-radius: var(--radius-md);
+            overflow: hidden; border: 1px solid rgba(0,0,0,0.04);
+            display: flex; flex-direction: column; position: relative;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px -5px rgba(0,0,0,0.1);
+            border-color: rgba(67, 56, 202, 0.3);
+        }
+
+        .card-floating-badge {
+            position: absolute; top: 15px; right: 15px; z-index: 20;
+            background: var(--accent-red); color: white; 
+            font-size: 0.7rem; font-weight: 800; padding: 4px 10px; 
+            border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .card-media {
+            position: relative; width: 100%; padding-top: 60%; 
+            background: #eee; overflow: hidden;
+        }
+        .card-img {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover; transition: transform 0.6s ease;
+        }
+        .card:hover .card-img { transform: scale(1.08); }
+
+        .card-body { padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; }
+
+        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+        .card-tag { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; background: #f1f5f9; color: var(--text-muted); }
+        .card-rank { font-size: 0.9rem; font-weight: 600; color: #cbd5e1; }
+
+        .card-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25; margin-bottom: 0.8rem; color: var(--text-main); }
+        .card-desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; flex-grow: 1; }
+
+        .card-btn {
+            margin-top: auto; padding: 12px; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-weight: 600; border-radius: 10px; transition: 0.2s;
+            background: var(--bg-body); color: var(--dark);
+        }
+        .card:hover .card-btn { background: var(--dark); color: white; }
+
+        /* --- GENRE SPECIFIC STYLES --- */
+
+        /* 1. DATA (Dark Card, Big Numbers) */
+        .card.type-data { background: var(--dark); border: none; color: white; }
+        .card.type-data .card-title { color: white; }
+        .card.type-data .card-desc { color: #94a3b8; }
+        .card.type-data .card-tag { background: rgba(255,255,255,0.1); color: white; }
+        .big-value-stat { font-size: 3.5rem; font-weight: 700; color: var(--accent-lime); margin: 0.5rem 0 1rem 0; letter-spacing: -2px; line-height: 1; }
+        .card.type-data .card-btn { background: rgba(255,255,255,0.1); color: white; }
+        .card.type-data:hover .card-btn { background: var(--accent-lime); color: var(--dark); }
+
+        /* 2. DEALS (Price Tags) */
+        .big-value-deal {
+            display: inline-block; background: var(--accent-red); color: white;
+            font-weight: 700; font-size: 1.1rem; padding: 4px 10px; border-radius: 4px;
+            transform: rotate(-1deg); margin-bottom: 10px;
+        }
+
+        /* 3. DESIGN (Tall Images) */
+        .card.type-design .card-media { padding-top: 100%; }
+
+        /* LOADING */
+        .loading-container { text-align: center; padding: 4rem; width: 100%; grid-column: 1 / -1; }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid var(--border);
+            border-top: 4px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite; margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Footer */
+        footer {
+            text-align: center; padding: 4rem 2rem; color: var(--text-muted); font-size: 0.9rem;
+            border-top: 1px solid var(--border); margin-top: 4rem; background: white;
+        }
+
+        @media(max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            .nav-container { padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo font-head">NETTED<span>.</span></div>
+            
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search...">
+            </div>
+            
+            <div style="font-size:1.2rem; cursor:pointer;" onclick="alert('Menu functionality coming soon!')">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION (Dynamic) -->
+    <section class="hero-section" id="hero-section" style="display:none;">
+        <div class="hero-wrapper" id="hero-content">
+            <!-- Hero Injected via JS -->
+        </div>
+    </section>
+
+    <!-- SIMPLE FILTERS -->
+    <div class="filter-sticky">
+        <div class="filter-scroll font-head" id="filter-container">
+            <button class="filter-pill active" onclick="filterData('All')">All</button>
+            <button class="filter-pill" onclick="filterData('Tech')">Tech</button>
+            <button class="filter-pill" onclick="filterData('Money')">Money</button>
+            <button class="filter-pill" onclick="filterData('Deals')">Deals</button>
+            <button class="filter-pill" onclick="filterData('Design')">Design</button>
+            <button class="filter-pill" onclick="filterData('Data')">Data</button>
+        </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <section class="grid-section">
+        <div class="grid" id="main-grid">
+            <div class="loading-container">
+                <div class="spinner"></div>
+                <p>Retrieving the catch...</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p class="font-head" style="font-size:1.2rem; font-weight:700; color:var(--dark); margin-bottom:10px;">NETTED.</p>
+        <p>Curated Daily. © 2024</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+       <script>
+        /* 
+        ========================================================================
+        🔴 PASTE YOUR SHEET LINK HERE
+        ========================================================================
+        */
+        const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgfh_viMAU9tt374y1nK0BCEFa8YzyhBzpWWuOLQwoUwzb3KhTKGD8bgS2qUmS282Wd9H6RQpwi_Ei/pub?output=csv";
+        /* ======================================================================== */
+
+        let globalData = [];
+        const gridEl = document.getElementById('main-grid');
+        const heroSection = document.getElementById('hero-section');
+        const heroContent = document.getElementById('hero-content');
+
+        console.log("Attempting to fetch:", SHEET_URL);
+
+        Papa.parse(SHEET_URL, {
+            download: true,
+            header: true,
+            complete: function(results) {
+                console.log("Data Received:", results.data);
+                
+                // 1. Check if data is empty
+                if (!results.data || results.data.length === 0) {
+                    alert("ERROR: Connected to Google Sheet, but it looks empty.");
+                    return;
+                }
+
+                // 2. Check if headers match
+                const firstRow = results.data[0];
+                if (!firstRow.hasOwnProperty('Title') || !firstRow.hasOwnProperty('Category')) {
+                    alert("ERROR: Column names don't match! \nFound: " + Object.keys(firstRow).join(", ") + "\nExpected: Rank, Category, Title, etc. (Check Capital Letters!)");
+                    return;
+                }
+
+                // Filter valid rows
+                globalData = results.data.filter(row => row.Title && row.Title !== "");
+                
+                if (globalData.length === 0) {
+                    alert("ERROR: Data found, but 'Title' column seems empty in all rows.");
+                    return;
+                }
+
+                // Sort by Rank
+                globalData.sort((a,b) => parseInt(a.Rank) - parseInt(b.Rank));
+
+                // Init View
+                renderHero(globalData[0]); 
+                renderGrid(globalData);    
+            },
+            error: function(err) {
+                console.error(err);
+                alert("NETWORK ERROR: Could not connect to Google Sheet. \n1. Check your internet.\n2. Ensure the sheet is 'Published to Web' as CSV.\n3. Try dragging this HTML file to Netlify Drop.");
+            }
+        });
+
+        function renderHero(item) {
+            if(!item) return;
+            heroSection.style.display = 'block';
+
+            let btnText = "Read More";
+            if(item.Category === "Deals") btnText = "Get Deal";
+            if(item.Category === "Tech") btnText = "Try Tool";
+
+            const html = `
+            <div class="hero-card font-head">
+                <div class="hero-content">
+                    <div class="hero-badge">#1 Catch of the Day</div>
+                    <div style="color:var(--accent-lime); font-weight:600; text-transform:uppercase; font-size:0.9rem; margin-bottom:5px;">${item.Category}</div>
+                    <h1 class="hero-title">${item.Title}</h1>
+                    <p class="hero-desc font-body">${item.Description}</p>
+                    <a href="${item.Link}" target="_blank" class="card-btn" style="width:fit-content; padding:15px 30px; border-radius:50px; background:white; color:var(--dark);">
+                        ${btnText} <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="hero-image-side" style="background-image: url('${item.Image}');"></div>
+            </div>`;
+            
+            heroContent.innerHTML = html;
+        }
+
+        function renderGrid(data) {
+            gridEl.innerHTML = ""; 
+
+            if(data.length === 0) {
+                gridEl.innerHTML = `<div class="loading-container"><p>No items found.</p></div>`;
+                return;
+            }
+
+            data.forEach(item => {
+                const cat = item.Category ? item.Category.trim() : "General";
+                let cardHTML = "";
+                let typeClass = "";
+                
+                if(cat === "Data") typeClass = "type-data";
+                if(cat === "Design") typeClass = "type-design";
+
+                let tagColor = "#64748B"; 
+                if(cat === "Tech") tagColor = "var(--tag-tech)";
+                if(cat === "Money") tagColor = "var(--tag-money)";
+                if(cat === "Design") tagColor = "var(--tag-design)";
+                if(cat === "Deals") tagColor = "var(--tag-deals)";
+                if(cat === "Data") tagColor = "var(--tag-data)";
+
+                const badgeHTML = item.Badge ? `<div class="card-floating-badge">${item.Badge}</div>` : '';
+
+                let contentHTML = "";
+
+                if(cat === "Data") {
+                    contentHTML = `
+                        <div class="big-value-stat font-head">${item.BigValue}</div>
+                        <h3 class="card-title font-head">${item.Title}</h3>
+                        <p class="card-desc">${item.Description}</p>
+                        <a href="${item.Link}" target="_blank" class="card-btn">View Data Source</a>
+                    `;
+                } 
+                else if(cat === "Deals") {
+                    contentHTML = `
+                        <div><span class="big-value-deal">${item.BigValue}</span></div>
+                        <h3 class="card-title font-head">${item.Title}</h3>
+                        <p class="card-desc">${item.Description}</p>
+                        <a href="${item.Link}" target="_blank" class="card-btn" style="background:var(--accent-red); color:white;">Claim Deal</a>
+                    `;
+                }
+                else {
+                    contentHTML = `
+                        <h3 class="card-title font-head">${item.Title}</h3>
+                        <p class="card-desc">${item.Description}</p>
+                        <a href="${item.Link}" target="_blank" class="card-btn">Explore</a>
+                    `;
+                }
+
+                cardHTML = `
+                <div class="card ${typeClass}">
+                    ${badgeHTML}
+                    ${cat !== 'Data' ? `<div class="card-media"><img src="${item.Image}" class="card-img" loading="lazy" onerror="this.src='https://placehold.co/600x400/eee/ccc?text=NETTED'"></div>` : ''}
+                    
+                    <div class="card-body">
+                        <div class="card-top">
+                            <span class="card-tag" style="color:${tagColor}; border:1px solid ${tagColor}30">${cat}</span>
+                            <span class="card-rank">#${item.Rank}</span>
+                        </div>
+                        ${contentHTML}
+                    </div>
+                </div>`;
+
+                gridEl.innerHTML += cardHTML;
+            });
+        }
+
+        function filterData(category) {
+            document.querySelectorAll('.filter-pill').forEach(b => {
+                b.classList.remove('active');
+                if(b.innerText === (category === 'All' ? 'All Trends' : category)) b.classList.add('active');
+            });
+
+            if(category === 'All') {
+                renderGrid(globalData);
+                heroSection.style.display = 'block';
+            } else {
+                const filtered = globalData.filter(i => i.Category === category);
+                renderGrid(filtered);
+                heroSection.style.display = 'none'; 
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('keyup', (e) => {
+            const term = e.target.value.toLowerCase();
+            const results = globalData.filter(item => 
+                item.Title.toLowerCase().includes(term) || 
+                item.Description.toLowerCase().includes(term)
+            );
+            renderGrid(results);
+            heroSection.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
